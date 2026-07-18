@@ -21,6 +21,10 @@ token JWT, en `sessionStorage` (ver "Autenticación" abajo).
 
 ## Cómo correr en desarrollo
 
+> Para levantar todo el stack (incluido este frontend) con un solo comando
+> vía Docker, ver "Levantar con Docker" en el `README.md` de la raíz. Lo de
+> abajo es para desarrollo iterativo con recarga rápida (Vite dev server).
+
 Requiere el backend corriendo — ver `../backend/README.md` (en resumen:
 PostgreSQL → `mvn spring-boot:run` en `../backend`, puerto `8080`).
 
@@ -213,7 +217,7 @@ punto de ese `409` es explicar con precisión por qué se rechazó la acción.
 Todo el flujo (CRUD de empleados y beneficios, autocompletado de ciudades,
 formateo de moneda, validaciones, perfil y gestión de usuarios) se probó
 end-to-end con Playwright contra el backend real (PostgreSQL + Spring Boot
-corriendo, sin datos mockeados) — ver `docs/REPORTE_REFINAMIENTO_COMPLETO.md`
+corriendo, sin datos mockeados) — ver `../docs/REPORTE_REFINAMIENTO_COMPLETO.md`
 para el detalle de cada escenario y las capturas en `../docs/screenshots/`. No
 se agregaron tests unitarios de componentes con Vitest en esta entrega (el
 tiempo se priorizó en profundizar la verificación E2E real, que cubre

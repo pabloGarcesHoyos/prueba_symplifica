@@ -5,17 +5,37 @@ OpenStreetMap Nominatim y autenticación JWT — prueba técnica.
 
 ```
 /
-├── backend/    Spring Boot 3.3.2 / Java 17 — API REST + auth JWT (ver backend/README.md)
-├── frontend/   Vue 3 + Vite + TypeScript — SPA (ver frontend/README.md)
+├── backend/            Spring Boot 3.3.2 / Java 17 — API REST + auth JWT (ver backend/README.md)
+│   └── Dockerfile
+├── frontend/           Vue 3 + Vite + TypeScript — SPA (ver frontend/README.md)
+│   ├── Dockerfile
+│   └── nginx.conf
+├── docker-compose.yml  Levanta postgres + backend + frontend con un solo comando
+├── .env.example        Variables que docker-compose.yml necesita — copiar a .env
 └── docs/
-    └── screenshots/   Capturas de la verificación end-to-end con Playwright
+    ├── REPORTE_REFINAMIENTO_COMPLETO.md
+    └── screenshots/    Capturas de la verificación end-to-end con Playwright
 ```
 
 Cada carpeta tiene su propio README con el detalle completo (endpoints,
 decisiones de diseño, variables de entorno, tests). Esto es solo la vista de
-conjunto y el orden para levantar todo.
+conjunto. Hay dos formas de levantar el proyecto — **Docker** (un solo
+comando, recomendado) o **manual** (más control durante desarrollo) — elige
+una de las dos secciones siguientes.
 
-## Cómo levantar el proyecto completo
+## Levantar con Docker (recomendado)
+
+```bash
+cp .env.example .env   # completa DB_PASSWORD, JWT_SECRET, NOMINATIM_USER_AGENT, etc.
+docker compose up --build
+```
+
+Levanta PostgreSQL + backend (`:8080`) + frontend (`:5173`) con un solo
+comando — verificado en vivo (los 3 servicios arrancan y el login funciona).
+Variables sensibles vienen de `.env` (gitignored), nunca hardcodeadas en
+`docker-compose.yml`.
+
+## Cómo levantar el proyecto manualmente
 
 **Orden: PostgreSQL → backend → frontend.**
 
@@ -71,15 +91,16 @@ autenticación JWT completa (backend + frontend), perfil de usuario + cambio de
 contraseña, gestión de usuarios (crear/listar/eliminar, con salvaguardas
 contra auto-eliminación y contra dejar el sistema sin usuarios), CORS cerrado
 al origen real del frontend, manejo de errores consistente en ambas capas,
-tests automatizados en ambos proyectos (backend: JUnit/Mockito/JaCoCo, 124+
-tests / ~96% cobertura; frontend: verificación end-to-end real con Playwright
-contra el stack completo), UI cuidada con estados de carga/vacío/error
+tests automatizados en ambos proyectos (backend: JUnit/Mockito/JaCoCo, 124
+tests / 96.2% cobertura; frontend: verificación end-to-end real con
+Playwright contra el stack completo), Docker Compose (postgres + backend +
+frontend, un solo comando), UI cuidada con estados de carga/vacío/error
 propios.
 
 **Fuera de alcance de esta entrega** (opcionales según el enunciado original):
-Docker Compose, extracción del módulo de geolocalización a un microservicio
-en Ruby on Rails, roles adicionales más allá de `ADMIN`, tests unitarios de
-componentes Vue con Vitest.
+extracción del módulo de geolocalización a un microservicio en Ruby on Rails,
+roles adicionales más allá de `ADMIN`, tests unitarios de componentes Vue con
+Vitest.
 
 Detalle completo de decisiones de diseño, endpoints, y cómo correr los tests
 de cada proyecto: `backend/README.md` y `frontend/README.md`.

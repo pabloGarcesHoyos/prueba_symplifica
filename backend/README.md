@@ -9,9 +9,10 @@ Dashboard unificado de Empleados y Beneficios — prueba técnica.
 > perfil de usuario + cambio de contraseña, gestión de usuarios (crear/listar/
 > eliminar, con `@PreAuthorize("hasRole('ADMIN')")` en cada endpoint), y
 > validaciones más estrictas en nombre/email/username/password. CORS
-> configurado con el origen real del frontend Vue. Pendiente y fuera de
-> alcance: Docker Compose y el microservicio opcional en Ruby on Rails — ver
-> "Próximos pasos".
+> configurado con el origen real del frontend Vue. Docker Compose implementado
+> y verificado (`docker compose up --build` levanta los 3 servicios y el login
+> funciona) — ver `README.md` en la raíz. Fuera de alcance: el microservicio
+> opcional en Ruby on Rails — ver "Próximos pasos".
 
 ## Stack
 
@@ -27,6 +28,10 @@ Dashboard unificado de Empleados y Beneficios — prueba técnica.
 - JaCoCo para cobertura de pruebas
 
 ## Cómo levantar el proyecto
+
+> Esto es para correr el backend solo, fuera de Docker (útil para desarrollo
+> iterativo con recarga rápida). Para levantar todo el stack con un solo
+> comando, ver "Levantar con Docker" en el `README.md` de la raíz.
 
 Requisitos: JDK 17+, Maven 3.9+, una instancia de PostgreSQL accesible (para
 `mvn spring-boot:run`; los tests no la necesitan).
@@ -99,8 +104,8 @@ open target/site/jacoco/index.html
 mínimo configurado por paquete en `pom.xml`: 80% para `geolocation`, 75% para
 `employee`, `benefit` y `auth`.
 
-Estado tras el refinamiento completo: **124+ tests, 0 fallos**, cobertura total
-~96%. Por paquete: `geolocation` 95.3%, `auth` 95.3%, `employee` 100%,
+Estado tras el refinamiento completo: **124 tests, 0 fallos**, cobertura total
+96.2%. Por paquete: `geolocation` 95.3%, `auth` 95.3%, `employee` 100%,
 `benefit` 100%, `config` 100% — todos por encima de su mínimo configurado.
 
 ## Estructura de paquetes
@@ -123,8 +128,8 @@ com.symplifica.dashboard
 │   ├── AuthService.java                 (interfaz)
 │   ├── AuthServiceImpl.java             (implementación, package-private)
 │   ├── AuthController.java              (POST /api/auth/login, público)
-│   ├── UserController.java              (GET /me, PUT /me/password, POST/GET/DELETE /usuarios — todos @PreAuthorize)
-│   ├── UserService.java / UserServiceImpl.java   (perfil, cambio de password, alta/listado/baja de usuarios)
+│   ├── UserController.java              (GET /me, PUT /me/password, POST/GET/DELETE /usuarios)
+│   ├── UserService.java / UserServiceImpl.java   (perfil, cambio de password sin restricción de rol; alta/listado/baja de usuarios con @PreAuthorize("hasRole('ADMIN')"))
 │   ├── dto/
 │   │   ├── LoginRequest.java / LoginResponse.java
 │   │   ├── UserResponse.java
@@ -425,11 +430,14 @@ mensaje explícito:
 - Es el único usuario restante en el sistema (evita dejar la aplicación sin
   ningún usuario con quien iniciar sesión).
 
-> Aunque hoy solo existe el rol `ADMIN`, los cuatro endpoints de esta sección
-> ya están protegidos con `@PreAuthorize("hasRole('ADMIN')")` (+
-> `@EnableMethodSecurity` en `SecurityConfig`) — preparado para restringir por
-> rol el día que exista un segundo rol, sin tener que tocar estos controladores
-> de nuevo.
+> Aunque hoy solo existe el rol `ADMIN`, los tres métodos de `UserServiceImpl`
+> detrás de estos endpoints (`createUser`/`listUsers`/`deleteUser`) ya están
+> protegidos con `@PreAuthorize("hasRole('ADMIN')")` (+ `@EnableMethodSecurity`
+> en `SecurityConfig`) — preparado para restringir por rol el día que exista
+> un segundo rol, sin tener que tocar `UserController` ni la lógica de negocio
+> de nuevo. `GET /api/auth/me` y `PUT /api/auth/me/password` no llevan esta
+> anotación a propósito: cualquier usuario autenticado puede ver/editar su
+> propio perfil, sin importar su rol.
 
 ## Probar manualmente con `curl`
 
@@ -503,8 +511,7 @@ entidad:
 | `User.username`                 | 3-50 caracteres: letras, dígitos, `.`, `_`, `-` — sin espacios          |
 | Nueva contraseña (`changePassword`/`createUser`) | Mínimo 8 caracteres, al menos una letra y un dígito    |
 | `email` (empleado)              | `@Email` + `@Size(max=255)`, obligatorio                               |
-| `amount` (beneficio)            | Positivo, sin decimales (`@Digits(fraction=0)`) — coincide con el
-  formateo "tipo banco" sin decimales del frontend                       |
+| `amount` (beneficio)            | Positivo, sin decimales (`@Digits(fraction=0)`) — coincide con el formateo "tipo banco" sin decimales del frontend |
 
 Todos los campos de texto además recortan (`trim`) espacios en los
 constructores compactos de los `record` de request, antes de llegar a
@@ -900,15 +907,13 @@ de payload (`400`) ni de autorización (`403`, que sí tendría permiso).
   vez de propagar la excepción.
 - **`GeolocationControllerTest`** — status codes y shape del JSON del
   endpoint de sugerencias.
-- **`SecurityIntegrationTest`** (ampliado) — todos los endpoints nuevos
-  (`PUT`/`DELETE /api/empleados/{id}`, sugerencias de geolocalización,
-  `/api/auth/me`, `/api/auth/usuarios`) cubiertos por la misma matriz sin
-  token / token manipulado / token expirado / token válido.
 - **`SecurityIntegrationTest`** (`@SpringBootTest` + `@AutoConfigureMockMvc`,
-  **sin mocks**, `SecurityFilterChain` real) — el más importante de esta
-  ronda: cada endpoint de negocio (`GET`/`POST /api/empleados`,
-  `GET /api/empleados/{id}/beneficios`, `POST`/`PUT`/`DELETE /api/beneficios`)
-  sin token → `401`; token manipulado → `401`; token expirado (firmado con el
+  **sin mocks**, `SecurityFilterChain` real) — el más importante del proyecto:
+  cada endpoint de negocio, sin excepción — `GET`/`POST`/`PUT`/`DELETE
+  /api/empleados`, `GET /api/empleados/{id}/beneficios`,
+  `POST`/`PUT`/`DELETE /api/beneficios`, sugerencias de geolocalización,
+  `/api/auth/me` y `/api/auth/usuarios` — cubierto por la misma matriz: sin
+  token → `401`; token manipulado → `401`; token expirado (firmado con el
   mismo secreto del perfil de test, expiración forzada al pasado) → `401`;
   token válido → `200`; `/api/auth/login` alcanzable sin token, distinguiendo
   por el mensaje exacto que sí llegó al controlador (no que el filtro lo
@@ -936,10 +941,10 @@ que hace una aserción exacta sobre el texto con tilde.
 
 ## Próximos pasos
 
-Todo lo demás mencionado en pasos anteriores (JWT, CORS con el origen real)
-ya está implementado. Lo que queda explícitamente fuera de esta entrega:
+Todo lo demás mencionado en pasos anteriores (JWT, CORS con el origen real,
+Docker Compose) ya está implementado. Lo que queda explícitamente fuera de
+esta entrega:
 
-- Docker Compose para levantar la app + PostgreSQL con un solo comando.
 - (Bonus) extracción del módulo `geolocation` a un microservicio en Ruby on
   Rails, manteniendo el mismo contrato `GeolocationCoordinates`.
 - Roles adicionales más allá de `ADMIN` (el enum `Role` ya está preparado
