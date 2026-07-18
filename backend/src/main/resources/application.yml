@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: symplifica-dashboard
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:symplifica_dashboard}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  cache:
+    type: simple
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# Nothing about the Nominatim provider is hardcoded in Java: base URL, User-Agent
+# and timeouts are all externalized here and overridable via environment variables.
+symplifica:
+  cors:
+    # Origin of the Vue frontend (Vite dev server default). See CorsConfig.
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+
+  nominatim:
+    base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
+    user-agent: ${NOMINATIM_USER_AGENT:Symplifica-Dashboard/1.0 (contacto@symplifica.com)}
+    connect-timeout-ms: ${NOMINATIM_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${NOMINATIM_READ_TIMEOUT_MS:5000}
+    # Restricts search results to Colombia to avoid ambiguity between homonymous
+    # cities in different countries (e.g. "Bogota" also exists in the US). Leave
+    # blank to disable the country filter.
+    country-codes: ${NOMINATIM_COUNTRY_CODES:co}
+
+  jwt:
+    # Dev-only default: a random 384-bit secret generated once for this
+    # exercise (`openssl rand -base64 48`), committed here only because this
+    # is a technical-test repo, not a real deployment. A real deployment MUST
+    # override this via JWT_SECRET from a proper secret manager/vault and
+    # rotate it — never let a secret like this live in committed config for
+    # an actual production system.
+    secret: ${JWT_SECRET:giGkf3xriXjSfP+EPssWIujUnGXYA+9ldjeW5MZsSV+1H98sRmogO1j+2j78OuPU}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000} # 1 hour
+
+  auth:
+    # Seed admin user created once on first startup (see UserSeeder), only if
+    # the `users` table is empty. Dev-only default password — override via
+    # ADMIN_SEED_PASSWORD for anything beyond local development.
+    seed-username: ${ADMIN_SEED_USERNAME:admin}
+    seed-password: ${ADMIN_SEED_PASSWORD:ChangeMe123!Dev}
+
+logging:
+  level:
+    com.symplifica.dashboard: INFO

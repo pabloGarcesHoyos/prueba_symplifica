@@ -1,0 +1,39 @@
+spring:
+  profiles:
+    active: test
+
+  datasource:
+    url: jdbc:h2:mem:symplifica_dashboard_test;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+
+  cache:
+    type: simple
+
+# Points at a placeholder host: no test should ever hit this over the network.
+# HTTP calls are mocked via MockRestServiceServer in NominatimClientTest.
+symplifica:
+  nominatim:
+    base-url: https://nominatim.test.invalid
+    user-agent: Symplifica-Dashboard-Test/1.0 (test@symplifica.com)
+    connect-timeout-ms: 2000
+    read-timeout-ms: 2000
+    country-codes: co
+
+  cors:
+    allowed-origin: http://localhost:5173
+
+  # Fixed, non-secret test-only values — never used outside the test H2 database.
+  jwt:
+    secret: test-only-jwt-signing-secret-not-used-anywhere-real-1234567890
+    expiration-ms: 3600000
+
+  auth:
+    seed-username: admin
+    seed-password: test-admin-password

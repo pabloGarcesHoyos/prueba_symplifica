@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<searchresults timestamp="Sat, 18 Jul 2026 08:05:16 +00:00"
+                attribution="Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright"
+                querystring="Bog">
+    <place place_id="308349445" osm_type="relation" osm_id="7426387" ref="Bogotá"
+           lat="4.6533817" lon="-74.0836331"
+           boundingbox="4.4655960,4.8332542,-74.2235137,-74.0101412"
+           place_rank="14" address_rank="16"
+           display_name="Bogotá, Bogotá, Distrito Capital, RAP (Especial) Central, Colombia"
+           class="boundary" type="administrative" importance="0.7069067650237404">
+        <city>Bogotá</city>
+        <state>Bogotá, Distrito Capital</state>
+        <ISO3166-2-lvl4>CO-DC</ISO3166-2-lvl4>
+        <region>RAP (Especial) Central</region>
+        <country>Colombia</country>
+        <country_code>co</country_code>
+    </place>
+    <place place_id="309362724" osm_type="relation" osm_id="1350599" ref="Guatapé"
+           lat="6.2342179" lon="-75.1617452"
+           boundingbox="6.1712701,6.3359927,-75.1961776,-75.1159040"
+           place_rank="12" address_rank="16"
+           display_name="Guatapé, Oriente, Antioquia, RAP del Agua y la Montaña, Colombia"
+           class="boundary" type="administrative" importance="0.46600327419680004">
+        <town>Guatapé</town>
+        <state_district>Oriente</state_district>
+        <state>Antioquia</state>
+        <ISO3166-2-lvl4>CO-ANT</ISO3166-2-lvl4>
+        <region>RAP del Agua y la Montaña</region>
+        <country>Colombia</country>
+        <country_code>co</country_code>
+    </place>
+    <place place_id="308772094" osm_type="node" osm_id="4781772912" ref="Herbario Gabriel Gutiérrez Villegas"
+           lat="6.2605229" lon="-75.5756431"
+           boundingbox="6.2604729,6.2605729,-75.5756931,-75.5755931"
+           place_rank="30" address_rank="30"
+           display_name="Herbario Gabriel Gutiérrez Villegas, 63-20, Avenida Carrera 64, Comuna 7 - Robledo, Perímetro Urbano Medellín, Medellín, Valle de Aburrá, Antioquia, RAP del Agua y la Montaña, 050010, Colombia"
+           class="amenity" type="research_institute" importance="0.0000693">
+        <amenity>Herbario Gabriel Gutiérrez Villegas</amenity>
+        <house_number>63-20</house_number>
+        <road>Avenida Carrera 64</road>
+        <suburb>Comuna 7 - Robledo</suburb>
+        <city>Perímetro Urbano Medellín</city>
+        <state_district>Valle de Aburrá</state_district>
+        <state>Antioquia</state>
+        <country>Colombia</country>
+        <country_code>co</country_code>
+    </place>
+</searchresults>

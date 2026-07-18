@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<searchresults timestamp="Fri, 17 Jul 2026 12:00:00 +00:00"
+                attribution="Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright"
+                querystring="city=Bogota"
+                polygon="false"
+                exclude_place_ids="123456">
+    <place place_id="123456"
+           osm_type="relation"
+           osm_id="1216720"
+           boundingbox="4.4692,4.8368,-74.2231,-73.9877"
+           lat="4.6533740"
+           lon="-74.0836100"
+           display_name="Bogotá, Bogota, Colombia"
+           class="boundary"
+           type="administrative"
+           importance="0.8"/>
+</searchresults>
