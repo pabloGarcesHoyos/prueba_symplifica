@@ -11,8 +11,7 @@ import org.springframework.stereotype.Component;
  * Creates one initial admin user on startup, only if the {@code users} table
  * is completely empty — safe to leave enabled across restarts, it never
  * overwrites or duplicates. The seed password comes from
- * {@code ADMIN_SEED_PASSWORD} with a dev-only fallback; see application.yml
- * and the README for why that fallback must never be reused anywhere real.
+ * {@code ADMIN_SEED_PASSWORD}, which is required and has no default.
  */
 @Component
 class UserSeeder implements CommandLineRunner {
@@ -28,7 +27,7 @@ class UserSeeder implements CommandLineRunner {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             @Value("${symplifica.auth.seed-username:admin}") String seedUsername,
-            @Value("${symplifica.auth.seed-password:ChangeMe123!Dev}") String seedPassword) {
+            @Value("${symplifica.auth.seed-password}") String seedPassword) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.seedUsername = seedUsername;

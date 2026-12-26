@@ -32,7 +32,7 @@ symplifica:
 
   nominatim:
     base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
-    user-agent: ${NOMINATIM_USER_AGENT:Symplifica-Dashboard/1.0 (contacto@symplifica.com)}
+    user-agent: ${NOMINATIM_USER_AGENT:Symplifica-Dashboard/1.0 (https://github.com/pabloGarcesHoyos/prueba_symplifica)}
     connect-timeout-ms: ${NOMINATIM_CONNECT_TIMEOUT_MS:5000}
     read-timeout-ms: ${NOMINATIM_READ_TIMEOUT_MS:5000}
     # Restricts search results to Colombia to avoid ambiguity between homonymous
@@ -41,21 +41,16 @@ symplifica:
     country-codes: ${NOMINATIM_COUNTRY_CODES:co}
 
   jwt:
-    # Dev-only default: a random 384-bit secret generated once for this
-    # exercise (`openssl rand -base64 48`), committed here only because this
-    # is a technical-test repo, not a real deployment. A real deployment MUST
-    # override this via JWT_SECRET from a proper secret manager/vault and
-    # rotate it — never let a secret like this live in committed config for
-    # an actual production system.
-    secret: ${JWT_SECRET:giGkf3xriXjSfP+EPssWIujUnGXYA+9ldjeW5MZsSV+1H98sRmogO1j+2j78OuPU}
+    # Required, no default: at least 32 characters. See JwtProperties.
+    # Generate one with: openssl rand -base64 48
+    secret: ${JWT_SECRET:}
     expiration-ms: ${JWT_EXPIRATION_MS:3600000} # 1 hour
 
   auth:
     # Seed admin user created once on first startup (see UserSeeder), only if
-    # the `users` table is empty. Dev-only default password — override via
-    # ADMIN_SEED_PASSWORD for anything beyond local development.
+    # the `users` table is empty. The password is required, it has no default.
     seed-username: ${ADMIN_SEED_USERNAME:admin}
-    seed-password: ${ADMIN_SEED_PASSWORD:ChangeMe123!Dev}
+    seed-password: ${ADMIN_SEED_PASSWORD}
 
 logging:
   level:
