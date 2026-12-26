@@ -22,7 +22,7 @@ token JWT, en `sessionStorage` (ver "Autenticación" abajo).
 ## Cómo correr en desarrollo
 
 > Para levantar todo el stack (incluido este frontend) con un solo comando
-> vía Docker, ver "Levantar con Docker" en el `README.md` de la raíz. Lo de
+> vía Docker, ver "Cómo ejecutarlo" en el `README.md` de la raíz. Lo de
 > abajo es para desarrollo iterativo con recarga rápida (Vite dev server).
 
 Requiere Node.js 20.19 o superior y el backend corriendo — ver `../backend/README.md` (en resumen:

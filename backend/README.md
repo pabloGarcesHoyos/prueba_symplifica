@@ -20,7 +20,7 @@ API REST de empleados y beneficios. La vista general del proyecto está en el
 
 > Esto es para correr el backend solo, fuera de Docker (útil para desarrollo
 > iterativo con recarga rápida). Para levantar todo el stack con un solo
-> comando, ver "Levantar con Docker" en el `README.md` de la raíz.
+> comando, ver "Cómo ejecutarlo" en el `README.md` de la raíz.
 
 Requisitos: JDK 17+, Maven 3.9+, una instancia de PostgreSQL accesible (para
 `mvn spring-boot:run`; los tests no la necesitan).
