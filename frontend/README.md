@@ -1,4 +1,4 @@
-# Symplifica Dashboard — Frontend
+# Frontend
 
 Dashboard de Empleados y Beneficios (Vue 3 + Vite + TypeScript), consumiendo
 el backend Spring Boot en `../backend`.
@@ -25,7 +25,7 @@ token JWT, en `sessionStorage` (ver "Autenticación" abajo).
 > vía Docker, ver "Levantar con Docker" en el `README.md` de la raíz. Lo de
 > abajo es para desarrollo iterativo con recarga rápida (Vite dev server).
 
-Requiere el backend corriendo — ver `../backend/README.md` (en resumen:
+Requiere Node.js 20.19 o superior y el backend corriendo — ver `../backend/README.md` (en resumen:
 PostgreSQL → `mvn spring-boot:run` en `../backend`, puerto `8080`).
 
 ```bash
@@ -35,8 +35,8 @@ npm run dev
 ```
 
 Abre `http://localhost:5173`. Al entrar sin sesión, redirige automáticamente
-a `/login` — usa las credenciales del admin de seed del backend (por defecto
-`admin` / `ChangeMe123!Dev`, ver `../backend/README.md`).
+a `/login` — usa `ADMIN_SEED_USERNAME` y `ADMIN_SEED_PASSWORD`, las
+variables con las que arrancó el backend (ver `../backend/README.md`).
 
 ### Variable de entorno
 
@@ -217,8 +217,7 @@ punto de ese `409` es explicar con precisión por qué se rechazó la acción.
 Todo el flujo (CRUD de empleados y beneficios, autocompletado de ciudades,
 formateo de moneda, validaciones, perfil y gestión de usuarios) se probó
 end-to-end con Playwright contra el backend real (PostgreSQL + Spring Boot
-corriendo, sin datos mockeados) — ver `../docs/REPORTE_REFINAMIENTO_COMPLETO.md`
-para el detalle de cada escenario y las capturas en `../docs/screenshots/`. No
+corriendo, sin datos mockeados). No
 se agregaron tests unitarios de componentes con Vitest en esta entrega (el
 tiempo se priorizó en profundizar la verificación E2E real, que cubre
 integración con el backend de una forma que un test de componente aislado no

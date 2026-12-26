@@ -1,106 +1,115 @@
-# Symplifica Dashboard
+# Panel de empleados y beneficios
 
-Dashboard unificado de Empleados y Beneficios, con geolocalización vía
-OpenStreetMap Nominatim y autenticación JWT — prueba técnica.
+Prueba técnica full stack. Un administrador inicia sesión, registra empleados, les asigna beneficios y ve en un mapa la ciudad de cada uno.
 
+![Detalle de un empleado con el mapa de su ciudad y sus beneficios](docs/captura.jpg)
+
+## Qué hace
+
+- Crear, consultar, editar y eliminar empleados y beneficios.
+- Autocompletar ciudades de Colombia y mostrarlas en un mapa, con datos de OpenStreetMap (Nominatim).
+- Inicio de sesión con JWT, perfil, cambio de contraseña y administración de usuarios.
+- Montos con separador de miles mientras se escriben, y validaciones en el navegador y en la API.
+
+## Tecnologías
+
+- **Backend:** Java 17, Spring Boot 3.3, Spring Security, JWT (jjwt), Spring Data JPA, PostgreSQL y JAXB.
+- **Frontend:** Vue 3, TypeScript, Pinia, Vue Router, Axios y Vite.
+- **Pruebas:** JUnit 5, Mockito, H2 y JaCoCo.
+- **Ejecución:** Docker Compose.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    UI[Vue 3] -->|HTTP + JWT| API[API Spring Boot]
+    API --> E[employee]
+    API --> B[benefit]
+    API --> A[auth]
+    B --> P[GeolocationClient]
+    P --> N[NominatimClient]
+    N -->|XML| OSM[(Nominatim)]
+    E --> DB[(PostgreSQL)]
+    B --> DB
+    A --> DB
 ```
-/
-├── backend/            Spring Boot 3.3.2 / Java 17 — API REST + auth JWT (ver backend/README.md)
-│   └── Dockerfile
-├── frontend/           Vue 3 + Vite + TypeScript — SPA (ver frontend/README.md)
-│   ├── Dockerfile
-│   └── nginx.conf
-├── docker-compose.yml  Levanta postgres + backend + frontend con un solo comando
-├── .env.example        Variables que docker-compose.yml necesita — copiar a .env
-└── docs/
-    ├── REPORTE_REFINAMIENTO_COMPLETO.md
-    └── screenshots/    Capturas de la verificación end-to-end con Playwright
-```
 
-Cada carpeta tiene su propio README con el detalle completo (endpoints,
-decisiones de diseño, variables de entorno, tests). Esto es solo la vista de
-conjunto. Hay dos formas de levantar el proyecto — **Docker** (un solo
-comando, recomendado) o **manual** (más control durante desarrollo) — elige
-una de las dos secciones siguientes.
+El código está organizado por módulo de negocio. Decisiones principales:
 
-## Levantar con Docker (recomendado)
+- **La geolocalización está detrás de una interfaz.** Los beneficios solo conocen `GeolocationClient`, así que se puede cambiar de proveedor sin tocarlos.
+- **Si Nominatim falla, la respuesta sigue llegando.** El empleado y sus beneficios se devuelven con `coordinates: null` y la pantalla lo explica.
+- **El XML externo no se da por confiable.** El lector rechaza DTD y entidades externas (XXE), y hay una prueba para eso.
+- **Las consultas de ciudades se guardan en caché** en memoria, porque Nominatim limita el uso a cerca de una petición por segundo.
+
+El detalle de cada decisión está en el [README del backend](backend/README.md) y en el [del frontend](frontend/README.md).
+
+## Cómo ejecutarlo
+
+Requiere Docker.
 
 ```bash
-cp .env.example .env   # completa DB_PASSWORD, JWT_SECRET, NOMINATIM_USER_AGENT, etc.
+cp .env.example .env
+# en .env, asignar a JWT_SECRET el resultado de: openssl rand -base64 48
 docker compose up --build
 ```
 
-Levanta PostgreSQL + backend (`:8080`) + frontend (`:5173`) con un solo
-comando — verificado en vivo (los 3 servicios arrancan y el login funciona).
-Variables sensibles vienen de `.env` (gitignored), nunca hardcodeadas en
-`docker-compose.yml`.
+- Aplicación: `http://localhost:5173`
+- API: `http://localhost:8080/api`
 
-## Cómo levantar el proyecto manualmente
+El primer arranque crea el usuario `admin`, con la contraseña definida en `ADMIN_SEED_PASSWORD` del archivo `.env`.
 
-**Orden: PostgreSQL → backend → frontend.**
+<details>
+<summary>Sin Docker</summary>
 
-### 1. PostgreSQL
-
-```bash
-# cualquier instancia de PostgreSQL accesible en localhost:5432 sirve;
-# por defecto el backend espera:
-#   DB_NAME=symplifica_dashboard  DB_USERNAME=postgres  DB_PASSWORD=postgres
-createdb symplifica_dashboard   # si no existe todavía
-```
-
-### 2. Backend (puerto `8080`)
+Requiere Java 17, Maven 3.9, Node.js 20.19 o superior y PostgreSQL con una base `symplifica_dashboard`.
 
 ```bash
+# backend
 cd backend
-cp .env.example .env   # opcional, documenta las variables — exportarlas o editar application.yml
+cp .env.example .env      # completar JWT_SECRET
+set -a; source .env; set +a
 mvn spring-boot:run
-```
 
-Al arrancar por primera vez (base de datos vacía) se crea un usuario admin de
-prueba automáticamente — ver `backend/README.md` → "Autenticación (JWT)"
-para las credenciales por defecto y cómo obtener un token con `curl`.
-
-### 3. Frontend (puerto `5173`)
-
-```bash
+# frontend, en otra terminal
 cd frontend
-npm install
-cp .env.example .env   # valor por defecto ya apunta a http://localhost:8080/api
+npm ci
 npm run dev
 ```
 
-Abre `http://localhost:5173` — redirige a `/login` si no hay sesión.
+</details>
 
-## Puertos
+## Pruebas
 
-| Servicio    | Puerto | URL                          |
-|-------------|--------|-------------------------------|
-| PostgreSQL  | 5432   | `localhost:5432`              |
-| Backend     | 8080   | `http://localhost:8080/api`   |
-| Frontend    | 5173   | `http://localhost:5173`       |
+```bash
+cd backend
+mvn verify
+```
 
-## Alcance de esta entrega
+Son 124 pruebas del backend, con un 96 % de cobertura de líneas. No necesitan PostgreSQL ni internet. `mvn verify` también exige una cobertura mínima por módulo: 80 % en geolocalización y 75 % en empleados, beneficios y autenticación.
 
-**Implementado:** CRUD completo de empleados (incluye editar/eliminar) y
-beneficios, autocompletado real de ciudades contra Nominatim en el formulario
-de empleado, formateo de moneda "tipo banco" mientras se escribe, validaciones
-más estrictas (nombre solo letras, email en tiempo real, complejidad de
-contraseña), integración con Nominatim para el mapa de beneficios (XML, JAXB,
-cache, desambiguación por país, degradación elegante si Nominatim falla),
-autenticación JWT completa (backend + frontend), perfil de usuario + cambio de
-contraseña, gestión de usuarios (crear/listar/eliminar, con salvaguardas
-contra auto-eliminación y contra dejar el sistema sin usuarios), CORS cerrado
-al origen real del frontend, manejo de errores consistente en ambas capas,
-tests automatizados en ambos proyectos (backend: JUnit/Mockito/JaCoCo, 124
-tests / 96.2% cobertura; frontend: verificación end-to-end real con
-Playwright contra el stack completo), Docker Compose (postgres + backend +
-frontend, un solo comando), UI cuidada con estados de carga/vacío/error
-propios.
+GitHub Actions ejecuta estas pruebas y compila el frontend en cada cambio.
 
-**Fuera de alcance de esta entrega** (opcionales según el enunciado original):
-extracción del módulo de geolocalización a un microservicio en Ruby on Rails,
-roles adicionales más allá de `ADMIN`, tests unitarios de componentes Vue con
-Vitest.
+## API
 
-Detalle completo de decisiones de diseño, endpoints, y cómo correr los tests
-de cada proyecto: `backend/README.md` y `frontend/README.md`.
+Todas las rutas necesitan `Authorization: Bearer <token>`, menos el inicio de sesión.
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `POST` | `/api/auth/login` | Inicia sesión |
+| `GET` | `/api/auth/me` | Perfil propio |
+| `PUT` | `/api/auth/me/password` | Cambia la contraseña |
+| `GET`, `POST` | `/api/auth/usuarios` | Lista y crea usuarios |
+| `DELETE` | `/api/auth/usuarios/{id}` | Elimina un usuario |
+| `GET`, `POST` | `/api/empleados` | Lista y crea empleados |
+| `GET`, `PUT`, `DELETE` | `/api/empleados/{id}` | Consulta, edita y elimina un empleado |
+| `GET` | `/api/empleados/{id}/beneficios` | Beneficios y coordenadas de la ciudad |
+| `POST` | `/api/beneficios` | Crea un beneficio |
+| `PUT`, `DELETE` | `/api/beneficios/{id}` | Edita y elimina un beneficio |
+| `GET` | `/api/geolocation/ciudades/sugerencias` | Sugiere ciudades |
+
+## Alcance
+
+- Existe un solo rol, `ADMIN`.
+- Cambiar la contraseña no invalida los tokens ya emitidos; vencen en una hora.
+- Nominatim busca por palabra completa: `Medellin` da resultados y `Medel` no.
+- El frontend no tiene pruebas unitarias. Se compila con verificación de tipos.

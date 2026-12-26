@@ -24,5 +24,3 @@ frontend/*.local
 
 # OS
 .DS_Store
-.claude/
-.claude/

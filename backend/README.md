@@ -1,18 +1,7 @@
-# Symplifica Dashboard
+# Backend
 
-Dashboard unificado de Empleados y Beneficios — prueba técnica.
-
-> **Estado actual (Refinamiento completo):** CRUD completo de Empleados
-> (incluye `PUT`/`DELETE`) y Beneficios, autocompletado real de ciudades
-> contra Nominatim, autenticación JWT (Spring Security 6 + JJWT, BCrypt,
-> expiración, stateless) protegiendo todo `/api/**` salvo `POST /api/auth/login`,
-> perfil de usuario + cambio de contraseña, gestión de usuarios (crear/listar/
-> eliminar, con `@PreAuthorize("hasRole('ADMIN')")` en cada endpoint), y
-> validaciones más estrictas en nombre/email/username/password. CORS
-> configurado con el origen real del frontend Vue. Docker Compose implementado
-> y verificado (`docker compose up --build` levanta los 3 servicios y el login
-> funciona) — ver `README.md` en la raíz. Fuera de alcance: el microservicio
-> opcional en Ruby on Rails — ver "Próximos pasos".
+API REST de empleados y beneficios. La vista general del proyecto está en el
+[README principal](../README.md).
 
 ## Stack
 
@@ -37,22 +26,14 @@ Requisitos: JDK 17+, Maven 3.9+, una instancia de PostgreSQL accesible (para
 `mvn spring-boot:run`; los tests no la necesitan).
 
 ```bash
-cp .env.example .env   # opcional, documenta las variables — Spring no lo lee directamente
-export DB_HOST=localhost
-export DB_PORT=5432
-export DB_NAME=symplifica_dashboard
-export DB_USERNAME=postgres
-export DB_PASSWORD=postgres
-export NOMINATIM_USER_AGENT="Symplifica-Dashboard/1.0 (tu-email@dominio.com)"
-
+cp .env.example .env   # completar JWT_SECRET
+set -a; source .env; set +a   # Spring no lee el archivo .env directamente
 mvn spring-boot:run
 ```
 
-Todas las variables tienen valores por defecto razonables en `application.yml`
-(ver tabla abajo), así que el comando anterior también arranca sin exportar nada,
-siempre que exista un PostgreSQL corriendo en `localhost:5432` con las
-credenciales por defecto. Hibernate crea/actualiza el esquema automáticamente
-(`ddl-auto: update`), no hay migraciones manuales que correr en este paso.
+`JWT_SECRET` y `ADMIN_SEED_PASSWORD` son obligatorias: sin ellas la aplicación no
+arranca. El resto tiene un valor por defecto para uso local (ver la tabla).
+Hibernate crea y actualiza el esquema (`ddl-auto: update`).
 
 Al arrancar por primera vez (tabla `users` vacía), se crea automáticamente un
 usuario admin de prueba — ver "Autenticación (JWT)" más abajo para las
@@ -70,14 +51,14 @@ credenciales y cómo obtener un token.
 | `SERVER_PORT`                    | `8080`                                                 | Puerto HTTP de la aplicación                    |
 | `FRONTEND_ORIGIN`                | `http://localhost:5173`                                | Origen exacto permitido por CORS (Vite dev server) |
 | `NOMINATIM_BASE_URL`             | `https://nominatim.openstreetmap.org`                  | URL base de la API de Nominatim                 |
-| `NOMINATIM_USER_AGENT`           | `Symplifica-Dashboard/1.0 (contacto@symplifica.com)`   | **Debe ser específico**; Nominatim bloquea headers genéricos o ausentes |
+| `NOMINATIM_USER_AGENT` | `Symplifica-Dashboard/1.0` y la URL de este repositorio | Debe identificar la aplicación; Nominatim bloquea valores genéricos o ausentes |
 | `NOMINATIM_CONNECT_TIMEOUT_MS`   | `5000`                                                 | Timeout de conexión al llamar a Nominatim       |
 | `NOMINATIM_READ_TIMEOUT_MS`      | `5000`                                                 | Timeout de lectura al llamar a Nominatim        |
 | `NOMINATIM_COUNTRY_CODES`        | `co`                                                   | Filtro `countrycodes` de Nominatim; vacío = sin filtrar por país |
-| `JWT_SECRET`                     | *(secreto dev de 384 bits, ver `.env.example`)*        | Clave de firma HS256. **Cambiar en cualquier entorno real** — ver "Autenticación (JWT)" |
+| `JWT_SECRET` | *(ninguno, obligatoria)* | Clave de firma, mínimo 32 caracteres. Se genera con `openssl rand -base64 48` |
 | `JWT_EXPIRATION_MS`              | `3600000` (1 hora)                                     | Vigencia del token emitido en el login          |
 | `ADMIN_SEED_USERNAME`            | `admin`                                                | Usuario admin creado en el primer arranque      |
-| `ADMIN_SEED_PASSWORD`            | `ChangeMe123!Dev`                                      | Password del admin de seed. **Cambiar en cualquier entorno real** |
+| `ADMIN_SEED_PASSWORD` | *(ninguno, obligatoria)* | Contraseña del primer usuario |
 
 ## Cómo correr los tests
 
@@ -104,7 +85,7 @@ open target/site/jacoco/index.html
 mínimo configurado por paquete en `pom.xml`: 80% para `geolocation`, 75% para
 `employee`, `benefit` y `auth`.
 
-Estado tras el refinamiento completo: **124 tests, 0 fallos**, cobertura total
+Resultado: **124 pruebas, 0 fallos**, cobertura total
 96.2%. Por paquete: `geolocation` 95.3%, `auth` 95.3%, `employee` 100%,
 `benefit` 100%, `config` 100% — todos por encima de su mínimo configurado.
 
@@ -194,7 +175,8 @@ com.symplifica.dashboard
 Todo `/api/**` requiere un JWT válido en el header `Authorization: Bearer {token}`,
 **excepto** `POST /api/auth/login`. Un usuario admin se crea automáticamente en
 el primer arranque (ver `ADMIN_SEED_USERNAME`/`ADMIN_SEED_PASSWORD` arriba;
-por defecto `admin` / `ChangeMe123!Dev`).
+los ejemplos usan `admin` / `ChangeMe123!Dev`, los
+valores de `.env.example`).
 
 ### Obtener un token
 
@@ -254,7 +236,7 @@ Respuesta `200 OK`:
     "name": "Ana Gomez",
     "city": "Bogota",
     "position": "Backend Engineer",
-    "email": "ana@symplifica.com",
+    "email": "ana@example.com",
     "createdAt": "2026-07-17T20:00:00Z"
   }
 ]
@@ -274,7 +256,7 @@ Request:
   "name": "Ana Gomez",
   "city": "Bogota",
   "position": "Backend Engineer",
-  "email": "ana@symplifica.com"
+  "email": "ana@example.com"
 }
 ```
 
@@ -293,7 +275,7 @@ Respuesta `200 OK`:
     "name": "Ana Gomez",
     "city": "Bogota",
     "position": "Backend Engineer",
-    "email": "ana@symplifica.com",
+    "email": "ana@example.com",
     "createdAt": "2026-07-17T20:00:00Z"
   },
   "benefits": [
@@ -451,7 +433,7 @@ AUTH="Authorization: Bearer $TOKEN"
 # Crear un empleado
 curl -s -X POST http://localhost:8080/api/empleados \
   -H "Content-Type: application/json" -H "$AUTH" \
-  -d '{"name":"Ana Gomez","city":"Bogota","position":"Backend Engineer","email":"ana@symplifica.com"}'
+  -d '{"name":"Ana Gomez","city":"Bogota","position":"Backend Engineer","email":"ana@example.com"}'
 
 # Listar empleados
 curl -s http://localhost:8080/api/empleados -H "$AUTH"
@@ -478,7 +460,7 @@ curl -s -X DELETE http://localhost:8080/api/beneficios/1 -H "$AUTH" -w "%{http_c
 # Forzar el caso de fallo de geolocalización (ciudad inventada)
 curl -s -X POST http://localhost:8080/api/empleados \
   -H "Content-Type: application/json" -H "$AUTH" \
-  -d '{"name":"Test","city":"CiudadInexistenteXYZ123","email":"test@symplifica.com"}'
+  -d '{"name":"Test","city":"CiudadInexistenteXYZ123","email":"test@example.com"}'
 curl -s http://localhost:8080/api/empleados/2/beneficios -H "$AUTH"   # "coordinates": null, benefits igual presentes
 
 # Intentar reasignar un beneficio a otro empleado -> 409 Conflict
@@ -489,7 +471,7 @@ curl -s -w "\n%{http_code}\n" -X PUT http://localhost:8080/api/beneficios/1 \
 # Payload con un campo de texto absurdamente largo -> 400 (Bean Validation @Size)
 curl -s -w "\n%{http_code}\n" -X POST http://localhost:8080/api/empleados \
   -H "Content-Type: application/json" -H "$AUTH" \
-  -d "{\"name\":\"$(python3 -c 'print("A"*5000)')\",\"city\":\"Bogota\",\"email\":\"ana@symplifica.com\"}"
+  -d "{\"name\":\"$(python3 -c 'print("A"*5000)')\",\"city\":\"Bogota\",\"email\":\"ana@example.com\"}"
 
 # Sin token -> 401
 curl -s -w "\n%{http_code}\n" http://localhost:8080/api/empleados
@@ -776,8 +758,7 @@ no hay razón para migrarlo a la configuración de Spring Security.
 es un query method derivado (Spring Data genera la consulta parametrizada a
 partir del nombre del método), no hay ningún `@Query` con concatenación de
 strings ni acceso a `EntityManager`/JDBC crudo en ningún punto del código.
-Esto es lo mismo que ya prevenía inyección SQL antes de esta auditoría; se
-confirma explícitamente aquí porque es un punto de la lista de seguridad.
+Esto previene la inyección SQL.
 
 **`created_at` en `User` con `@ColumnDefault`, no `columnDefinition` crudo.**
 Al agregar la columna `created_at` a `users` (tabla ya poblada por el seed del
@@ -939,16 +920,7 @@ corregido, y cubierto ahora por
 `SecurityIntegrationTest#unauthenticatedResponse_bodyIsCorrectlyEncodedAsUtf8`,
 que hace una aserción exacta sobre el texto con tilde.
 
-## Próximos pasos
+## Fuera del alcance
 
-Todo lo demás mencionado en pasos anteriores (JWT, CORS con el origen real,
-Docker Compose) ya está implementado. Lo que queda explícitamente fuera de
-esta entrega:
-
-- (Bonus) extracción del módulo `geolocation` a un microservicio en Ruby on
-  Rails, manteniendo el mismo contrato `GeolocationCoordinates`.
-- Roles adicionales más allá de `ADMIN` (el enum `Role` ya está preparado
-  para ello, pero no hay un segundo rol que modelar todavía).
-- Tests unitarios de componentes Vue con Vitest (el frontend se verificó con
-  Playwright end-to-end contra el backend real, no con tests unitarios de
-  componente — ver el README del frontend).
+- Extraer el módulo `geolocation` a un microservicio en Ruby on Rails (opcional en la prueba).
+- Roles adicionales a `ADMIN`.
